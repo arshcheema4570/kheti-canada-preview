@@ -1,7 +1,7 @@
 {
   "name": "Kheti Numbers — Ludhiana Crop Budget",
   "short_name": "Kheti Numbers",
-  "description": "Bilingual crop budget, profit, soil, weather, and Punjab mandi-price tools for farmers.",
+  "description": "Bilingual crop budget, profit, soil, weather, and mandi-price tools for Punjab and Canadian Prairies farmers.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./",

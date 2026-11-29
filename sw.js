@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kheti-numbers-v1';
+const CACHE_NAME = 'kheti-numbers-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -13,6 +13,24 @@ self.addEventListener('install', event => {
       .then(cache => cache.addAll(APP_SHELL))
       .then(() => self.skipWaiting())
   );
+});
+
+// Progressive enhancement: refresh the app shell on a background sync
+// (only fires where the browser supports it). Nothing user-facing.
+self.addEventListener('sync', event => {
+  if (event.tag === 'kheti-refresh') {
+    event.waitUntil(
+      caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).catch(() => {})
+    );
+  }
+});
+
+self.addEventListener('periodicsync', event => {
+  if (event.tag === 'kheti-refresh') {
+    event.waitUntil(
+      caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).catch(() => {})
+    );
+  }
 });
 
 self.addEventListener('activate', event => {

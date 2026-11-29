@@ -1,6 +1,6 @@
 # Ludhiana Crop Budget
 
-A bilingual (English / Punjabi) offline-first crop budgeting tool for farmers in and around Ludhiana, Punjab.
+A bilingual (English / Punjabi) offline-first crop budgeting tool for farmers in and around Ludhiana, Punjab — and now also for grain, oilseed and pulse farmers on the Canadian Prairies.
 
 The calculator estimates **cost per acre, break-even price, expected return, and margin** using crop, land, yield, price, labor, input, irrigation, and machinery assumptions. It also includes lightweight soil-health guidance, crop-rotation notes, and optional live mandi-price and weather lookups.
 
@@ -22,6 +22,7 @@ The calculator estimates **cost per acre, break-even price, expected return, and
 - Crop-rotation planner with nitrogen-balance suggestions.
 - Optional live mandi-price and weather data, with cached results when available.
 - Local persistence through `localStorage`; figures remain on the device.
+- Region switcher (Punjab / Canada) with GPS province detection, a manual province selector, Canadian crop presets, reference prices, federal and provincial program links, and a privacy section with export/delete controls.
 - Responsive layout for phones, tablets, and desktop screens.
 - Print-friendly styling.
 
@@ -59,6 +60,56 @@ Net profit is calculated as **(yield per acre × market price) − total cost pe
 The seed-count estimator uses **square feet × plants per square foot × harvestable-plant rate × seeds per plant** to estimate total seeds, then converts that count to kilograms using the entered 1,000-seed weight. The displayed values are potential grain-count estimates, not guaranteed harvests. For better accuracy, count a representative field sample and weigh 1,000 seeds from the farmer’s own crop rather than relying on a reference value.
 
 The app is designed to work without a network connection. When network access is available, the optional live-data lookups may update the displayed mandi price, historical trend, and weather information; successful trend responses are cached on the device for later viewing. The calculator itself does not require an account or backend.
+
+## Canada mode
+
+Switch **Punjab / Canada** in the top bar. Canada mode is built for Prairie
+grain, oilseed and pulse farms (Saskatchewan, Manitoba, Alberta, Ontario,
+British Columbia, Quebec — Saskatchewan first).
+
+- GPS, when allowed, detects the country and province (BigDataCloud
+  reverse-geocode, then Open-Meteo timezone as a fallback) and switches
+  the region automatically; a manual switch is remembered and never
+  overridden. Coordinates are never stored.
+- Crops: spring wheat, durum, canola, barley, oats, yellow peas, red
+  lentils, chickpeas, flax, mustard, soybeans, grain corn. Budget presets
+  are per-acre CAD (yield in bushels, price in $/bushel) based on the
+  Saskatchewan Crop Planning Guide 2026 operating costs and 2026
+  Saskatchewan final yields. They cover **operating costs only** — add
+  land rent and machinery costs under Fixed costs.
+- Rotation: prairie N credits (peas +30, lentils +25, chickpeas/soybeans
+  +20 kg N/ac) plus disease-break warnings (canola 1-in-4 for clubroot/
+  blackleg, pulses 1-in-4 for root rot, wheat-on-wheat fusarium, flax
+  1-in-4 for wilt).
+- Prices: there is no free, no-key, CORS-enabled live Canadian cash-price
+  feed, so Canada ships dated reference prices (SK delivered elevator
+  averages, 20 Nov 2026 — Prairie Crop Charts / PDQ via Grainews, plus
+  SCIC 2026 insured prices for lentils), clearly labelled "not live",
+  with links to check live prices. To plug a live source later, set
+  `CANADA_PRICE_API` in index.html to a CORS-enabled JSON endpoint
+  returning `{asOf, prices:[{key, price, unit, note}]}`.
+- Programs & news: AAFC AgriStability, AgriInvest, AgriInsurance,
+  Advance Payments Program, Farm Credit Canada, plus provincial crop
+  insurance (SCIC, MASC, AFSC, Agricorp) and farm news links. Links were
+  checked 29 Nov 2026.
+- Weather uses the same Open-Meteo forecast; snow codes are handled.
+
+## Privacy & offline sync
+
+- No account, backend, cookies, analytics or trackers. All entries live
+  in localStorage on the device. A Content-Security-Policy meta tag
+  restricts the app to its own origin plus the four data APIs
+  (Open-Meteo forecast + geocoding, BigDataCloud, mandi-api). The
+  Privacy section in the app states what leaves the device and offers
+  Export / Delete-my-data controls.
+- Offline-first: the service worker caches the app shell (cache
+  `kheti-numbers-v2`) and the last prices/weather are cached with
+  timestamps. When the device comes back online, when the tab becomes
+  visible, or every 15 minutes while open, the app re-fetches and shows
+  a "last update" line plus a stale badge when cached data is over 24
+  hours old. Cached data is always labelled cached — never "live".
+  Background Sync / Periodic Sync are registered only as a progressive
+  enhancement where the browser supports them.
 
 ## Project structure
 
